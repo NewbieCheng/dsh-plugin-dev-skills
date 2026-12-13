@@ -182,7 +182,7 @@ dsh --profile demo --dump-config         # 确认本次目标 profile 的组合�
 
 | 类 | 表面 | 端口渲染 | 证据边界 |
 |---|---|---|---|
-| 1 | 登录页、侧栏登录门禁 | ✅ 独立组件 SSR | 验证码/账号动作必须替身，不联网 |
+| 1 | 登录页、侧栏登录门禁 | 登录表单可独立 SSR；微信案例侧栏门禁是布局替身 | 验证码用静态 SVG 替身，SSR 不运行 effect；不验证账号动作、门禁逻辑或权限 |
 | 2 | 主面板整壳多页 | ✅ 替身 `app` 按「页 × 空/就绪 × 深色」出路由 | 只供版式与空态；数据流、焦点、切页保活回真机 |
 | 3 | 右侧原生侧栏 | ⚠️ 快捷头、门禁卡可替身渲染；深层会话帧依赖宿主 props（会话选择器、信号），不可完整复现 | 帧内行为回真机 |
 | 4 | 插件设置页 / 详情页（`plugins.bundle.config` 等落座） | ✅ 只渲染页面本体 | 宿主外壳、槽位派发与选中态是宿主的，预览里不存在 |
@@ -190,3 +190,33 @@ dsh --profile demo --dump-config         # 确认本次目标 profile 的组合�
 | 6 | 宿主原生页（设置主页、插件管理列表等） | ⛔ 不可端口渲染 | 属于 DSH 本体，只能在目标 GUI 真机验收；在分类页里显式列出「不可渲染」以免误报覆盖 |
 
 索引页按类分组，并给第 6 类留一行说明——「覆盖范围」要能被读者一眼看全，包括覆盖不到的部分。
+
+<a id="preview-workflow"></a>
+
+### 9.2 可复制的样式调试工作流
+
+**起步。** 从本技能 [预览引擎](../assets/preview/preview-kit.mjs) 和 [适配入口](../assets/preview/preview-dev-server.mjs) 复制两个文件到插件 `scripts/`。若已有入口，保留业务替身，仅接入 `preview()`。在插件根目录用 Node 24 运行：
+
+```sh
+node scripts/preview-dev-server.mjs --demo --port=5199
+```
+
+打开 `http://127.0.0.1:5199/` 查看分类、主题、视口选择器；`/surfaces.html` 列出双主题直链和未接入项。演示只显示占位，不计入产品覆盖。停止演示后配置 `preview:dev` 为 `node scripts/preview-dev-server.mjs`，再执行 `pnpm preview:dev`。端口被占时传 `--port=5200`。不要暴露公网，不要加载不可信 bundle：VM 在本地 Node 进程内执行，不是沙箱。
+
+**适配。** 默认启动时执行插件内的 `node scripts/build-client.mjs`，加载 `lib/client.js`，按已声明的适配器过滤可用表面，不扫描或猜测宿主槽。`__preview` 是示例约定，不是 DSH API。优先修改入口的 `adapters(client)`，复用已有组件导出；不必把替身打进发布包。例如入口引入项目自己的 React、`renderToStaticMarkup` 及本地 `makeProps` 后，可返回：
+
+```js
+return {
+  login: ({ state, dark }) => renderToStaticMarkup(
+    h(React.Fragment, null, h(client.Styles), h(client.Login, makeProps(state, dark)))
+  ),
+}
+```
+
+按实际组件改名和状态；多页用 `pages` 展开 `{type, path, label, width, note, render(client,dark,query)}`，每个路径唯一，以 `/` 开始、`.html` 结束。构建脚本、源码目录、语言包监听可用 `build`、`source`、`extraWatch` 指定。入口、路由表和引擎有变化要重启预览；普通组件保存则重建并整页刷新。主题只提供最小替身，按实际 token 扩充。禁止使用真实聊天、凭证、登录请求或写入宿主状态。
+
+**逐面验收。** 先比对 Host 输出和页面读取字段，再查 HTML 中的真实文案与数值，不只看 200。登录检查错误、验证码和空态是否不同；侧栏用 320/390 宽及不同连接状态；主面板逐页对照空态与有数据状态，报告与跟踪项用一致 ID，未执行查询时不计搜索结果态；插件设置区分未登录、已登录、游客；工具卡使用实际语言包和折叠状态替身。切换主题后检查文字对比度、滚动和截断。给源码加一个临时可见标记，确认 `/__version` 递增且页面出现标记，恢复后再确认消失。失败看终端与 `failure`，不能将旧页面作为成功证据。
+
+**批量截图。** 停止同端口服务，运行 `node scripts/preview-dev-server.mjs --shots`，完成自动退出；按推荐宽度和双主题输出到 `.preview/<时间戳>/`，仅截图时停用动画。可设 `CHROME_PATH` 指定可信 Chrome 或 Chromium headless shell 可执行文件；`PREVIEW_FILTER` 按 URL 子串筛选，如 `toolcard`。截图和用户数据不入库。最后在原 GUI 验证真实槽位、点击、焦点、重连和权限；将这些结果与 SSR 报告分列。
+
+依据：本节随附引擎的 `preview`、`dashboard`、`loadClient`，适配入口的 `definitions`、`adapters`；微信案例 `plugin/scripts/preview-dev-server.mjs` 中的 `loginPage`、`railGate`、`makeStubApp` 和 `toolCardPage`。
