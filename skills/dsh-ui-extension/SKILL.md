@@ -1,6 +1,6 @@
 ---
 name: dsh-ui-extension
-description: 设计、开发或排查 DeepSeek Harness（DSH）Web/桌面 Client 插件（原 dsh-ui-remix）。用于创作工作台、侧栏与搜索、输入框按钮、模式切换、会话状态同步、嵌入式 iframe、空白页、布局跳动、主题、设置与插件详情。优先复用公开槽位、选择器和导航；Host 动作配合 dsh-plugin-backend。
+description: 设计、开发或排查 DeepSeek Harness（DSH）Web/桌面 Client 插件（原 dsh-ui-remix）。用于普通开发会话、多 Agent 协同开发、原生聊天挂载、子会话成果、开发端口、小手元素定位、HMR、创作工作台、侧栏与搜索、输入框按钮、模式切换、会话同步、嵌入式 iframe、空白页、布局跳动、主题、设置与插件详情。Host 动作配合 dsh-plugin-backend。
 ---
 
 # DSH UI 扩展
@@ -10,6 +10,8 @@ description: 设计、开发或排查 DeepSeek Harness（DSH）Web/桌面 Client
 跨版本先用 `host/Runtime.getVersion` 确认运行版，按[升级核对](reference/compat.md)区分旧快照与当前契约。
 
 ## 先画用户操作，再选组件
+
+- 新会话接手或多人分工先读[独立开发与交接](reference/shared/parallel-development.md)；原生对话挂载、子会话联动、开发台和定位先读[双入口与元素定位](reference/native-surface.md)。无需开启产品创作模式。
 
 - 确认目标在 DSH 原生页、插件面板还是子应用。区分「切换视图」「选择会话」「提交操作」；一个按钮只做它承诺的事。不要为刷新 UI 创建会话、重挂 iframe 或改写历史。
 - 模式按钮、创作工作台、跨会话晚回包、启动白屏：先读[交互与状态配方](reference/interaction-flow.md)。优先复用当前槽提供的状态选择器，插件只保留草稿、焦点和未确认交互；业务真值归 Host。

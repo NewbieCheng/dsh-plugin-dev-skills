@@ -1,6 +1,6 @@
 ---
 name: dsh-plugin-backend
-description: 开发、重构或排查 DeepSeek Harness（DSH）Host/Cordis 插件。用于创作工作台、原生对话与断线续接、Agent 预设、动态工具与 Skill Provider、权限审批、存储、Web/RPC/SSE、ACP、bundle/profile 与停用清理。先复用宿主契约，再实现业务动作；界面配合 dsh-ui-extension。
+description: 开发、重构或排查 DeepSeek Harness（DSH）Host/Cordis 插件。用于普通开发会话、多 Agent 协同开发、Agent Teams、子会话、批量作业、引擎与资源分发、创作工作台、原生对话与断线续接、Agent 预设、动态工具与 Skill Provider、权限审批、存储、Web/RPC/SSE、ACP、bundle/profile 与停用清理。界面配合 dsh-ui-extension。
 ---
 
 # DSH 插件后端
@@ -10,6 +10,8 @@ description: 开发、重构或排查 DeepSeek Harness（DSH）Host/Cordis 插�
 跨版本先用 `host/Runtime.getVersion` 确认运行版，按[升级核对](reference/compat.md)区分旧快照与当前契约。
 
 ## 先决定哪些代码不用写
+
+- 新会话接手或多人分工先读[独立开发与交接](reference/shared/parallel-development.md)；业务团队、任务板、子 Agent、批量生产及离线资源先读[团队和业务执行](reference/team-execution.md)。开发不要求开启产品创作模式。
 
 - 从用户动作出发，写清「哪个主体，对哪个资源，改变什么，以哪个事件为准」。只做 UI 就不加 Host；跨端共享一个业务动作，不维护双份状态或备用会话引擎。
 - 创作工作台、动态能力或工具选错：先读[原生复用与工具策略](reference/runtime-first.md)。普通对话由 DSH 管，插件管项目归属；用户选择、模型阶段、批量作业和授权分开。不要把某个项目的模式名、工具名前缀或目录规则当 DSH 标准。
