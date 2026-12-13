@@ -145,3 +145,48 @@ dsh --profile demo --dump-config         # 确认本次目标 profile 的组合�
 | `require is not defined` | 产物用了 ESM 输出，没走 CJS + factory 形态 |
 | React 两份、hooks 报错 | 把 react 打进 bundle 了（应在 external） |
 | 插件装了但界面没变 | 没有 `insert` 行，或 id 与 patch 不一致 |
+
+## 9. 本地预览热更新端口（静态 bundle 的样式调试回路）
+
+> 适用：第三方静态 client 插件、只调样式/版式时不想每次「构建 → 装包 → 重启 DSH」。
+> 这是**组件级预览**，不是目标 GUI 的 HMR——真机生效路径仍是 §7。
+
+做法（一个 Node http server，约 150 行，放插件自己的 scripts/ 目录，文件名 preview-dev-server.mjs）：
+
+1. **按请求 SSR 渲染**：用现成的 `window.__ModuleLoader__` 桩加载构建产物，取 `__wx2` 导出，用 `react-dom/server` 的 `renderToStaticMarkup` 把组件渲染成 HTML，并把组件自带样式表（`<style data-*>`）一并输出。
+2. **注入宿主主题替身**：页面头注入一组 `--dsw-alias-*` 变量的深/浅两套值。组件若用 `light-dark()` 兜底最好，缺变量时预览仍诚实；不要把替身值写进产品代码。
+3. **监听源码并重建**：`fs.watch(srcDir, { recursive: true })` 监听 `.js/.css`，防抖后执行本包的 `build:client` 脚本，随后递增一个 `version` 计数。
+4. **浏览器自动刷新**：页面注入小脚本，轮询 `/__version`，版本变化即 `location.reload()`。
+5. **只覆盖能独立渲染的面**：登录页、门禁卡、纯展示页面（props/actions 用替身）。依赖 Host 状态选择器、槽位注入或真实数据的面在预览里只能部分验证，需回真机按 §7 验收。整壳多页也可进预览：给根组件传一个替身 `app` 对象（状态快照 + 空动作 + 翻译函数），按「页 × 状态（空/就绪）× 深色」组合出路由；替身只供版式与空态核对，不要据此宣称数据流已通。
+
+踩过的坑（照着避）：
+
+| 现象 | 原因与解法 |
+|---|---|
+| 第二次 `require('./lib/client.js')` 导出为空 | CJS 缓存键在 Windows 上路径大小写不一致，`delete require.cache[resolved]` 删不掉。改用 `vm.runInThisContext(readFileSync(bundle))` 直接执行源码、每次从 `__ModuleLoader__` 桩取 factory；或只加载一次、重建后重启渲染进程。 |
+| 渲染抛错后服务器崩溃（ERR_HTTP_HEADERS_SENT） | 先把 HTML 渲染完再 `writeHead`；catch 里写 500 前先判 `res.writableEnded`。 |
+| 包名是 ESM（`"type":"module"`）里 `require is not defined` | 用 `createRequire(import.meta.url)` 建一个 require 再传给 factory；相对路径 `'./lib/client.js'` 是按脚本所在目录解析的，用绝对路径或相对包根拼。 |
+| iframe/页面里看不到样式 | 组件的 `<style>` 是运行时注入的，SSR 输出里要把它一起带上（抓 `renderToStaticMarkup` 的 style 标签文本），或在预览页直接注入组件样式表组件。 |
+
+截图版（不需要常驻服务）：同一套渲染生成独立 `.html` 文件后，Chrome 无头模式拍照：
+
+```powershell
+& 'C:\Program Files\Google\Chrome\Application\chrome.exe' --headless=new --disable-gpu --hide-scrollbars --window-size=1100,720 --screenshot=out.png "file:///.../page.html"
+```
+
+报告时写清：预览端口只证明组件在替身主题下的版式/颜色；目标 GUI 的生效证据仍按[验收](shared/acceptance.md)记。
+
+### 9.1 表面分类与端口覆盖
+
+先按落座点给表面分六类，再决定能不能进预览端口（案例：dsh-wechat-ro 插件的预览服务器脚本，2026-12 实测）：
+
+| 类 | 表面 | 端口渲染 | 证据边界 |
+|---|---|---|---|
+| 1 | 登录页、侧栏登录门禁 | ✅ 独立组件 SSR | 验证码/账号动作必须替身，不联网 |
+| 2 | 主面板整壳多页 | ✅ 替身 `app` 按「页 × 空/就绪 × 深色」出路由 | 只供版式与空态；数据流、焦点、切页保活回真机 |
+| 3 | 右侧原生侧栏 | ⚠️ 快捷头、门禁卡可替身渲染；深层会话帧依赖宿主 props（会话选择器、信号），不可完整复现 | 帧内行为回真机 |
+| 4 | 插件设置页 / 详情页（`plugins.bundle.config` 等落座） | ✅ 只渲染页面本体 | 宿主外壳、槽位派发与选中态是宿主的，预览里不存在 |
+| 5 | 工具调用卡片 | ✅ 组件导出后替身注入宿主 props | 宿主注入的 prop（如 `useDisclosure`）要用同等替身，缺了直接抛错而不是降级 |
+| 6 | 宿主原生页（设置主页、插件管理列表等） | ⛔ 不可端口渲染 | 属于 DSH 本体，只能在目标 GUI 真机验收；在分类页里显式列出「不可渲染」以免误报覆盖 |
+
+索引页按类分组，并给第 6 类留一行说明——「覆盖范围」要能被读者一眼看全，包括覆盖不到的部分。

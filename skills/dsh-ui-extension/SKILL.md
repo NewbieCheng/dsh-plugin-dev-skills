@@ -13,7 +13,7 @@ description: 设计、开发或排查 DeepSeek Harness（DSH）Web/桌面 Client
 
 - 首次开发、临时加载、依赖、配置覆盖或发布 → [插件从零到交付](reference/shared/package-playbook.md)。
 - 空白页、组件职责、远程动作、切会话和重连 → [Web 客户端手册](reference/shared/client-playbook.md)。
-- 构建、HMR 或源码改了没生效 → [构建与复验](reference/shared/build-playbook.md)。
+- 构建、HMR 或源码改了没生效 → [构建与复验](reference/shared/build-playbook.md)。静态 bundle 只调样式想要热更新预览端口 → [构建静态 client §9](reference/build-client.md#9-本地预览热更新端口静态-bundle-的样式调试回路)（组件级预览，不是目标 GUI HMR）。
 
 常规开发不必逐篇访问 GitHub。新建、调试或发布先按[官方开发路线与工具](reference/shared/official-workflow.md)选步骤。点选或微调先读[定位与局部修改](reference/native-surface.md)，区分插槽、业务组件和作品元素；先在真实宿主验证最小入口。
 
