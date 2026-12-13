@@ -5,7 +5,9 @@ description: 开发、重构或排查 DeepSeek Harness（DSH）Host/Cordis 插�
 
 # DSH 插件后端
 
-先用 `cordis_inspect_list` 发现当前 provider，再查目标 Host 的 Service、Event、Config 与工具契约。无证据不猜服务名、参数、事件或远程权限。前端落座加载 `dsh-ui-extension`；这里决定状态、授权和生命周期。
+先用 `cordis_inspect {}` 发现当前 provider，再查目标 Host 的 Service、Event、Config 与工具契约。无证据不猜服务名、参数、事件或远程权限。前端落座加载 `dsh-ui-extension`；这里决定状态、授权和生命周期。
+
+跨版本先用 `host/Runtime.getVersion` 确认运行版，按[升级核对](reference/compat.md)区分旧快照与当前契约。
 
 ## 先决定哪些代码不用写
 

@@ -7,7 +7,7 @@
 | 需求 | 宿主能力 | 插件只保留 |
 |---|---|---|
 | 打开或继续真实对话 | `sessionController` 的 `list / events / state / follow / create / prompt / cancel` | 主体授权、业务资源归属、特定 UI 的展示转换；不重建聊天库 |
-| 模型选择 | `modelCatalog / selectModel` | 展示实际结果；不凭界面乐观值判成功 |
+| 模型选择 | 0.3.0-rc.1：`modelController.catalog` / `sessionController.selectModel`，见[会话](native-session.md) | 展示实际结果；不凭界面乐观值判成功 |
 | 持久业务选择 | `storageDomain.open(spec)`，域的 `table(name)`、`close()` | 小型、校验过的业务记录；一个域只开一次，卸载只关自己的句柄 |
 | 让模型调用动作 | `tools.register`、条件 `when`、工具定义执行入口 | 参数与动作分类、资源复核、业务确认；不自建推理循环 |
 | 可复用专业知识 | `skills.register` 或 `skills.registerProvider` | 来源和范围、摘要、正文解析、失效通知；不把技能变成权限 |

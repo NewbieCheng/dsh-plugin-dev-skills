@@ -4,7 +4,7 @@
 
 > 两套可直接安装的 DSH skill：**改界面** 和 **写后端**。
 > 不绑定具体插件；给任何在 DSH 上做扩展的人或 AI 用。
-> 最近采集：DSH CLI **0.2.2-rc.5** 与当前 GUI 的 live inspect；数量及区域见[生成表](skills/dsh-ui-extension/reference/slots.generated.md)，证据边界见[兼容记录](COMPAT.md)。
+> 最近采集：DSH Host **0.3.0-rc.1** 与当前 GUI 的 live inspect；数量及区域见[生成表](skills/dsh-ui-extension/reference/slots.generated.md)，证据边界见[兼容记录](COMPAT.md)。
 >
 > 从 [OpenFilm 工作台案例](docs/CASE-openfilm-workbench.md) 学习嵌入与沉浸、工作区搜索、账号/齿轮/诊断和双设置入口。文件拖放问题见[拖放分层排查](docs/CASE-drop-refused.md)。
 
@@ -36,8 +36,10 @@ node scripts/install-skills.mjs --force --remove-legacy  # 同时删掉旧名字
 
 ## 维护
 
+先将 host/Runtime.getVersion 返回的运行版本设为 DSH_RUNTIME_VERSION，不要把 CLI 版本当桌面版本。
+
 ```sh
-node scripts/extract-slots.mjs --from-inspect slots.tree.json --version "$(dsh --version)"
+node scripts/extract-slots.mjs --from-inspect slots.tree.json --version "$DSH_RUNTIME_VERSION"
 node scripts/sync-shared.mjs          # shared/ → 各 skill
 node scripts/verify-skills.mjs        # 死链、未知槽、Factory 误用、禁用词、行数上限
 node scripts/extract-slots.mjs --check # 检查快照和生成文档；不代表实时树已核对

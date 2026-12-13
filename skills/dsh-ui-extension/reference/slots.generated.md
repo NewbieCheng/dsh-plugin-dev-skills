@@ -1,7 +1,7 @@
 # DSH 插槽能力索引（自动生成）
 
-> 由 `scripts/extract-slots.mjs` 生成，勿手改。基线：**DSH 0.2.2-rc.5**，采集 2026-12-07。
-> 运行中宿主共 **116 个槽 + 13 个 Factory**。升级 DSH 后：重跑生成器 → 看 diff → 改文档。
+> 由 `scripts/extract-slots.mjs` 生成，勿手改。基线：**DSH 0.3.0-rc.1**，采集 2026-12-13。
+> 运行中宿主共 **138 个槽 + 22 个 Factory**。升级 DSH 后：重跑生成器 → 看 diff → 改文档。
 
 ## 怎么读这张表
 
@@ -27,6 +27,7 @@
 | `contextMenu.content` | 键控 | root | 替换 | 父：`shell.overlay` | Optional React rows for existing extension positions; data contributions need no renderer. |
 | `contextMenu.icon` | 键控 | root | 替换 | 父：`shell.overlay` | Business-owned glyph or image selected by the action's icon key. |
 | `conversation.approval.detail` | 单占 | session | 替换 | 父：`conversation.approval.card` | Optional detail for the Tool call correlated with an approval request. |
+| `conversation.chat.aside` | 单占 | session | 替换 | 父：`conversation.view` | One Session-level occupant beside the transcript, such as a summary panel. |
 | `conversation.chat.assistant-actions` | 列表 | session | 可加 | 父：`conversation.chat.node` | Ordered actions for one finalized assistant message. |
 | `conversation.chat.commandview` | 键控 | session | 替换 | 父：`conversation.chat.node` | Command row keyed by the command name. |
 | `conversation.chat.flow` | 单占 | session | 替换 | 父：`conversation.view` | Ordered Chat rows and local echoes with viewport-bound visibility hooks. |
@@ -34,8 +35,10 @@
 | `conversation.chat.message.images` | 单占 | session | 替换 | 父：`conversation.chat.node` | Renderer for one consecutive group of durable message images. |
 | `conversation.chat.node` | 键控 | session | 替换 | 父：`conversation.chat.flow` | Final Chat node renderer, keyed by `ChatNodeKind`. |
 | `conversation.chat.reasoning.body` | 单占 | session | 替换 | 父：`conversation.chat.node` | Expanded reasoning body with raw and display-ready text. |
+| `conversation.chat.selection-actions` | 列表 | session | 可加 | 父：`conversation.chat.text-interaction` | Secondary actions rendered after Quote text inside the floating selection pill. |
 | `conversation.chat.text-interaction` | 键控 | session | 替换 | 父：`conversation.view` | Area-local text gestures and surfaces; each consumer registers its own synchronous admission. |
 | `conversation.chat.turnTail` | 列表 | session | 可加 | 父：`conversation.chat.node` | Ordered feature contributions before a completed Turn's action row. |
+| `conversation.chat.user-actions` | 列表 | session | 可加 | 父：`conversation.chat.node` | Ordered actions for one durable user message. |
 | `conversation.chat.user.before` | 竞选 | session | 可加 | 父：`conversation.chat.node` | Message-source decoration owned and rendered by the user Node entry. |
 | `conversation.chat.user.images` | 单占 | session | 替换 | 父：`conversation.chat.user.content` | User-message images, including pending and local-echo previews, independently replaceable from … |
 | `conversation.composer` | 竞选 | session | 可加 | 父：`conversation.content` | Selector-routed replacements for the current Session's resident composer; fixed overlays must p… |
@@ -56,19 +59,28 @@
 | `conversation.input.model` | 单占 | session | 替换 | 父：`conversation.composer.bar` | Model selector inside the composer tool row. |
 | `conversation.input.model.label` | 单占 | session | 可加 | 父：`conversation.input.model` | Non-interactive inline model label; selection controls remain owner-managed. |
 | `conversation.input.model.options` | 列表 | session | 可加 | 父：`conversation.input.model` | Session options appended after model and reasoning controls in the root menu. |
+| `conversation.input.model.pane` | 键控 | session | 替换 | 父：`conversation.input.model` | Plugin-owned content displayed as a model-menu detail pane. |
 | `conversation.input.overlay` | 列表 | session | 可加 | 父：`conversation.composer.bar` | Floating entries rendered inside the resident composer card; fixed overlays must portal to the … |
 | `conversation.input.permission` | 单占 | session | 替换 | 父：`conversation.composer.bar` | Current-session permission control inside the composer tool row; fixed overlays must portal to … |
+| `conversation.input.placeholder` | 竞选 | session | 可加 | 父：`conversation.composer.bar` | Select by Session id to show noninteractive inline guidance in the built-in empty editor. |
 | `conversation.input.plan` | 单占 | session | 替换 | 父：`conversation.composer.bar` | Plan control inside the composer tool row; fixed overlays must portal to the document body beca… |
 | `conversation.input.right` | 列表 | session | 可加 | 父：`conversation.composer.bar` | Compact controls before the composer submit action; fixed overlays must portal to the document … |
 | `conversation.plan-review.actions` | 列表 | session | 可加 | 父：`conversation.composer` | Actions for the exact plan under review; approval remains with the question composer. |
 | `conversation.session` | 单占 | session | 替换 | 父：`conversation.content` | Strict per-Session Conversation body. |
 | `conversation.session.header` | 单占 | session | 替换 | 父：`conversation.header` | Strict per-Session title, actions, and View navigation. |
 | `conversation.session.header.actions` | 列表 | session | 可加 | 父：`conversation.session.header` | Title-adjacent Session actions in ascending order; overflow is clipped and faded before the uti… |
-| `conversation.session.header.actions.subagent.footer` | 列表 | session | 可加 | 父：`conversation.session.header.actions` | Content below the root Session's subagent tree. |
 | `conversation.session.header.corner` | 单占 | session | 替换 | 父：`conversation.session.header` | The header's far-right corner, past the utilities' edge and into the header's own padding, for … |
 | `conversation.session.header.lineage` | 单占 | session | 替换 | 父：`conversation.session.header` | Optional replacement for one Session breadcrumb title; overlays must portal because the title a… |
 | `conversation.session.header.utilities` | 列表 | session | 可加 | 父：`conversation.session.header` | Right-aligned Session utilities in ascending order. |
 | `conversation.session.header.views.actions` | 列表 | root | 可加 | 父：`conversation.session.header` | Rows of the View tab row's More menu; the header shows More only while this list has registrati… |
+| `conversation.session.panel.activity.icon` | 键控 | session | 替换 | 父：`conversation.session.header.utilities` | Decorative 16px Session island glyph for one `SessionPanelActivity`, keyed by its `id`. |
+| `conversation.session.panel.activity.item.actions` | 键控 | session | 替换 | 父：`conversation.chat.aside` | Optional controls at the end of one activity's item rows, keyed by the activity's `id`, for ope… |
+| `conversation.session.panel.activity.item.content` | 键控 | session | 替换 | 父：`conversation.chat.aside` | Optional expanded body for an `expand`-action activity item, keyed by the activity's `id`. |
+| `conversation.session.panel.activity.item.details` | 键控 | session | 替换 | 父：`conversation.chat.aside` | Optional custom hover-card body for one activity's items, keyed by the activity's `id`. |
+| `conversation.session.panel.activity.item.status` | 键控 | session | 可加 | 父：`conversation.chat.aside` | Optional per-item status override or custom glyph for one activity section's items, keyed by th… |
+| `conversation.session.panel.environment.row` | 列表 | session | 可加 | 父：`conversation.session.panel.section` | Rows of the built-in Environment section in ascending `order`; they receive the section's owner… |
+| `conversation.session.panel.section` | 列表 | session | 可加 | 父：`conversation.chat.aside` | Custom sections of the Session panel for static environment or workspace context (such as Envir… |
+| `conversation.session.panel.section.actions` | 键控 | session | 替换 | 父：`conversation.chat.aside` | Trailing content of one section title, such as a count, keyed by the section's `id`. |
 | `conversation.trajectory.images` | 单占 | session | 替换 | 父：`conversation.view` | Renderer for one group of durable record images in the Trajectory ledger. |
 | `conversation.user.text.node` | 键控 | session | 替换 | 父：`conversation.user.text` | One business-owned inline renderer for a pure JSON text node. |
 | `conversation.view` | 列表 | session | 可加 | 父：`conversation.session` | Registered Conversation target Views, rendered one at a time. |
@@ -83,23 +95,29 @@
 | `plugins.detail.badge` | 列表 | root | 可加 | 父：`main` | Tags beside a detail page's title, after the version, beta, and problem tags the page draws its… |
 | `plugins.detail.section` | 列表 | root | 可加 | 父：`main` | Sections under a detail page's own content: after the source on a bundle's page, after the conf… |
 | `plugins.item` | 列表 | root | 可加 | 父：`main` | One official plugin the Plugins page lists in its Official group after the official bundles: `l… |
-| `plugins.row.config` | 键控 | root | 可加 | 父：`main` | The configuration of one row a bundle declares, keyed by `<package name>#<row id>` with the row… |
+| `plugins.row.config` | 键控 | root | 替换 | 父：`main` | The configuration of one row a bundle declares, keyed by `<package name>#<row id>` with the row… |
 | `plugins.tab` | 列表 | root | 可加 | 父：`main` | Tabs after the page's own Installed tab, such as Discover: `label` names the tab and `order` pl… |
 | `rightbar` | 单占 | root | 替换 | 父：`root` | The right column: a track the centre makes room for, or nothing. |
 | `rightbar.session` | 单占 | session | 替换 | 父：`rightbar` | Session content selected by the root-scoped right Sidebar controller. |
 | `root` | 单占 | root | 替换 | 运行时 | The built-in render-tree root hole (seeded by SlotCore): the one slot the shell itself renders,… |
 | `settings.action` | 列表 | root | 可加 | 父：`sidebar.settings` | Optional actions rendered in the content-column header before Close. |
 | `settings.close` | 单占 | root | 替换 | 父：`sidebar.settings` | The close button's visually-hidden label text (the button itself — icon, geometry, focus — is s… |
-| `settings.general.item` | 列表 | root | 可加 | 父：`settings.section` | One preference row inside the General section — the additive seat for a single setting that nee… |
+| `settings.general.group` | 列表 | root | 可加 | 父：`settings.section` | One titled group in General Settings. |
+| `settings.general.group.data.item` | 列表 | root | 可加 | 父：`settings.general.group` | Data and Session-log preferences. |
+| `settings.general.group.display.item` | 列表 | root | 可加 | 父：`settings.general.group` | Session and work-step display preferences. |
+| `settings.general.group.interaction.item` | 列表 | root | 可加 | 父：`settings.general.group` | Sending behavior, shortcuts, and link preferences. |
+| `settings.general.group.notifications.item` | 列表 | root | 可加 | 父：`settings.general.group` | Notification preferences contributed by available providers. |
+| `settings.general.group.updates.item` | 列表 | root | 可加 | 父：`settings.general.group` | Release and update information. |
+| `settings.general.item` | 列表 | root | 可加 | 父：`settings.general.group` | Legacy additive preferences in the default Preferences group. |
 | `settings.header` | 单占 | root | 替换 | 父：`sidebar.settings` | The panel title text seat. |
 | `settings.launcher` | 单占 | root | 替换 | 父：`sidebar.settings` | Optional sidebar account launcher; opens the shell-owned settings panel. |
-| `settings.launcher.notifications` | 单占 | root | 替换 | 父：`settings.launcher` | Notifications anchored at the account menu; the contribution owns its markup and lifecycle. |
+| `settings.launcher.notifications` | 单占 | root | 替换 | 父：`settings.notice` | Notifications in the row above the account launcher; the contribution owns its markup and lifec… |
 | `settings.models.footer` | 列表 | root | 可加 | 父：`settings.section` | Ordered extension area after the provider rows and the add controls. |
-| `settings.models.provider-card` | 键控 | root | 可加 | 父：`settings.section` | One provider card's adapter extension area, dispatched with `entryKey = settingsNs` on every ca… |
+| `settings.models.provider-card` | 键控 | root | 可加 | 父：`settings.section` | One provider card's adapter extension area, dispatched with the serving adapter's namespace as … |
 | `settings.models.sign-in` | 单占 | root | 替换 | 父：`settings.onboarding` | Optional account login choice before the credential editor. |
+| `settings.notice` | 单占 | root | 替换 | 父：`sidebar.settings` | Optional content anchored above the launcher row at the launcher row's full width. |
 | `settings.onboarding` | 列表 | root | 可加 | 父：`sidebar.settings` | Root-scoped onboarding steps contributed by settings features. |
-| `settings.plugins.tab` | 列表 | root | 可加 | 父：`settings.section` | One page inside the Plugins settings section. |
-| `settings.section` | 列表 | root | 可加 | 父：`sidebar.settings` | One settings page per list entry. |
+| `settings.section` | 列表 | root | 可加 | 父：`settings.section.view` | One settings page per list entry, rendered through the `settings.section.view` Factory. |
 | `settings.section.icon` | 列表 | root | 可加 | 父：`sidebar.settings` | Optional navigation icons addressed by the matching settings.section id. |
 | `settings.trigger` | 单占 | root | 替换 | 父：`sidebar.settings` | The sidebar-foot trigger row content: icon + label, supplied as slot content (the accessible na… |
 | `shell.bottom` | 单占 | root | 替换 | 父：`root` | Full-width bottom content below all three columns. |
@@ -113,12 +131,16 @@
 | `sidebar.footer.action` | 列表 | root | 可加 | 父：`sidebar` | Optional actions beside Settings at the sidebar foot. |
 | `sidebar.panellist` | 列表 | root | 可加 | 父：`sidebar.panel.icon` | Global panel icons. |
 | `sidebar.panellist.actions` | 列表 | root | 可加 | 父：`sidebar` | Rows of the panel list's More menu; the sidebar shows More only while this list has registratio… |
+| `sidebar.panellist.trailing` | 列表 | root | 可加 | 父：`sidebar.panel.trailing` | Non-interactive inline content at the end of a panel's navigation row, registered with the pane… |
 | `sidebar.right.pane.tab` | 键控 | session | 可加 | 父：`rightbar.session` | One tab's body, dispatched with the `id` of the type in force for `tab.kind`. |
 | `sidebar.right.pane.tab.title` | 键控 | session | 可加 | 父：`rightbar.session` | A tab's title as its chip (and a floating panel's header) shows it, dispatched with the same ke… |
 | `sidebar.right.tab.document` | 键控 | session | 可加 | 父：`sidebar.right.pane.tab` | Document body selected by a registered implementation id. |
 | `sidebar.right.tab.document.action` | 键控 | session | 可加 | 父：`sidebar.right.pane.tab` | Renderer-specific controls before the document toolbar's reload button. |
 | `sidebar.right.tab.document.actions` | 列表 | session | 可加 | 父：`sidebar.right.pane.tab` | Header toolbar contributions acting on the previewed file, rendered after the preview's own con… |
+| `sidebar.right.tab.document.office.native` | 单占 | session | 替换 | 父：`sidebar.right.tab.document` | Optional Desktop renderer for DOCX, XLSX, and PPTX sources. |
+| `sidebar.right.tab.document.office.native.action` | 单占 | session | 替换 | 父：`sidebar.right.tab.document.action` | Native controls alongside the shared document reload action. |
 | `sidebar.right.tab.document.office.pdf` | 键控 | session | 可加 | 父：`sidebar.right.tab.document` | PDF presentation supplied with Office-owned converted bytes. |
+| `sidebar.right.tab.document.office.spreadsheet` | 键控 | session | 替换 | 父：`sidebar.right.tab.document` | Browser workbook presentation used after native rendering fails. |
 | `sidebar.right.tab.document.unpreviewable` | 列表 | session | 可加 | 父：`sidebar.right.pane.tab` | Empty-state contributions for a file this preview cannot render, offered where Retry would stan… |
 | `sidebar.right.tab.files.actions` | 列表 | session | 可加 | 父：`sidebar.right.pane.tab` | Workspace directory actions after the `files` page's reload control. |
 | `sidebar.right.tab.guide` | 竞选 | session | 可加 | 父：`sidebar.right.pane.tab` | The guide tab's body. |
@@ -136,7 +158,7 @@
 | `sidebar.workspaces.session.menu.item` | 列表 | root | 可加 | 父：`contextMenu.content` | Legacy external Session menu rows, in ascending `order`, rendered together before the built-in … |
 | `sidebar.workspaces.session.row.action` | 列表 | root | 可加 | 父：`sidebar.workspaces` | The hover buttons at the end of one Session row, in ascending `order`, after the "..." menu tri… |
 | `tool.call.images` | 单占 | session | 替换 | 父：`tool.call.toolview` | Durable images of a settled image-bearing Tool call, rendered through the attachment presentati… |
-| `tool.call.toolview` | 键控 | session | 替换 | 父：`conversation.chat.node` | Keyed Tool view dispatched by wire name, including custom tools. |
+| `tool.call.toolview` | 键控 | session | 替换 | 父：`conversation.chat.node` | Key by wire name, including custom tools; a typo never renders. |
 | `tool.view.cordis` | 键控 | session | 可加 | 父：`tool.call.toolview` | Interactive Package-owned region rendered inside the latest eligible `cordis_run` card in the c… |
 | `workspace.picker.directoryFlow` | 单占 | root | 替换 | 父：`workspace.picker` | Directory-flow hole under every `workspace.picker` Factory occurrence (declared by the Factory … |
 | `workspace.toast` | 键控 | root | 替换 | 父：`shell.overlay` | Workspace notices selected by their existing business discriminator. |
@@ -145,26 +167,35 @@
 
 这些名字出现在 `slots` 相关 API 里，但类型是 Factory：它们是**可复用组件定义**，不是落座点。
 
+- `connector.account`
 - `contextMenu.button`
 - `conversation.approval.card`
 - `conversation.chat.reasoning.content`
 - `conversation.chat.user.content`
 - `conversation.content`
 - `conversation.images.content`
+- `conversation.session.panel.details`
+- `conversation.session.panel.fold`
 - `conversation.user.text`
+- `directory.browser`
+- `directory.browser.dialog`
+- `directory.browser.native`
+- `directory.browser.web`
+- `settings.section.view`
 - `sidebar.files.navigator`
 - `sidebar.files.navigator.toggle`
 - `sidebar.files.tree`
 - `sidebar.panel.icon`
+- `sidebar.panel.trailing`
 - `workspace.picker`
 - `workspace.toast.content`
 
 ## 重新生成
 
 ```sh
-# 1) 取实时树：cordis_inspect_query { platform:"client", provider:"Slots", method:"listSubTree" }
-#    把整个返回 JSON 存成 slots.tree.json
-node scripts/extract-slots.mjs --from-inspect slots.tree.json --version "$(dsh --version)"
+# 1) 取实时树：cordis_inspect {query:{platform:"client",provider:"Slots",method:"listSubTree"}}
+#    把整个返回 JSON 存成 slots.tree.json；DSH_RUNTIME_VERSION 取 host/Runtime.getVersion
+node scripts/extract-slots.mjs --from-inspect slots.tree.json --version "$DSH_RUNTIME_VERSION"
 node scripts/extract-slots.mjs --from-inspect slots.tree.json --check   # CI 用
 ```
 

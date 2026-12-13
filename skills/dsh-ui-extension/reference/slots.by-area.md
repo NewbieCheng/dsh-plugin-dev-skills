@@ -94,7 +94,7 @@
 | `settings.section.icon` | 列表 | 加 | 该节的图标 |
 | `settings.general.item` | 列表 | 加 | 通用设置里的一行 |
 | `settings.action` | 列表 | 加 | 设置页动作 |
-| `settings.plugins.tab` | 列表 | 加 | 插件页标签页 |
+| `settings.general.group` | 列表 | 加 | 有标题的通用设置组；现有组的行见[生成表](slots.generated.md) |
 | `settings.models.provider-card` | 键控 | 加 | 模型页渠道卡片 |
 | `settings.models.footer` | 列表 | 加 | 模型页页脚 |
 | `settings.onboarding` | 列表 | 加 | 首次引导 |

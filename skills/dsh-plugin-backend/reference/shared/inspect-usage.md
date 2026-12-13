@@ -7,7 +7,7 @@
 
 ## 1. 先发现当前可用 provider
 
-先调用 `cordis_inspect_list`，再用其返回的 platform/provider/method 与输入 schema 调用 `cordis_inspect_query`。Inspect 是只读发现接口，不是业务 Service。下表是历史快照，不能假设所有环境都提供。
+✅ 0.3.0-rc.1：先调用 `cordis_inspect {}`，再按它返回的 schema 用 `cordis_inspect {query:{platform:"host",provider:"Runtime",method:"getVersion"}}` 确认宿主版本。仅旧环境列出分拆工具时才用 `cordis_inspect_list` / `cordis_inspect_query`。Inspect 是只读发现接口，不是业务 Service。下表是历史快照，不能假设所有环境都提供。
 
 | platform | provider | 方法 | 回答什么 |
 |---|---|---|---|
@@ -32,7 +32,7 @@
 ### 3.1 确认一个槽能不能加
 
 ```text
-cordis_inspect_query { platform:"client", provider:"Slots", method:"listSubTree", input:{ root:"conversation.input.right" } }
+cordis_inspect { query:{ platform:"client", provider:"Slots", method:"listSubTree", input:{ root:"conversation.input.right" } } }
 ```
 
 读 `selected` 的 scope、声明者、owner props、occupants 和 catalog；全树的 `keyDomain` 说明不是当前 occupants 列表。判断：
@@ -47,7 +47,7 @@ cordis_inspect_query { platform:"client", provider:"Slots", method:"listSubTree"
 ### 3.2 确认一个服务方法
 
 ```text
-cordis_inspect_query { platform:"host", provider:"Service", method:"listService", input:{ service:"storageDomain" } }
+cordis_inspect { query:{ platform:"host", provider:"Service", method:"listService", input:{ service:"storageDomain" } } }
 ```
 
 返回里带 JSDoc 与类型声明。**签名照抄，不要改写参数顺序**。

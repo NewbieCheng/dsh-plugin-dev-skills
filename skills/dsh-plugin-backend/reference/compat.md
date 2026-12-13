@@ -1,6 +1,17 @@
 # Host 版本差异、公用契约与发版闸门
 
-## 当前版本对照：CLI 0.2.2-rc.5，Host 采集 2026-12-07
+## 0.3.0-rc.1：运行中 Host，2026-12-13
+
+✅ `host/Runtime.getVersion`，下表路径均相对安装目录的 `@deepseek-ai`。按能力检测，不凭版本字符串改授权。
+
+| 旧假设 | 实测契约与迁移 | 安装源码 |
+|---|---|---|
+| `connection.requestRejection` 或固定 `browserPeer.id` 就能判断登录 | 默认 WebServer 先认证，再交给 `handler(req,res,peer)`；没有已认证 Peer 的载体查 `connection.admit`。`browserPeer` 只表示进程内主体；不要在已登录请求上重复认证。 | `dsh-host-webserver/lib/index.js:493–509`，`dsh-client-connection/lib/index.js:379–422`，`host/Service.listService` 的 `connection` |
+| 所有 owner 都是浏览器，或都能查到设备 | 桌面凭据由专用验证器核验，对应独立 owner；浏览器按登录建立 Peer，API 也能有 owner。设备信息不替代认证，且不能要求桌面一定绑定设备。按[路由](routes-auth.md)划分权限。 | `dsh-host-authentication-desktop/lib/index.js:14–30`，`dsh-host-authentication-token/lib/index.js:704–720,784,1120–1124,1158–1166` |
+| `sessionController.modelCatalog()` | 见[模型选择](native-session.md)：全局目录与会话级选择分开。目录失败、无可用模型和列表读取失败分开诊断。 | `dsh-api-settings-controller/lib/index.js:376`，`dsh-api-session-controller/lib/index.js:3787` |
+| 收到 400 说明请求体错 | 宿主分派未捕获异常且未发响应头也会产生空 400。先看 Host 异常与路由签名；401/403 不绕过，503 区分认证不可用和上游未就绪。 | `dsh-host-webserver/lib/index.js:501–526` |
+
+## 历史版本对照：CLI 0.2.2-rc.5，Host 采集 2026-12-07
 
 `dsh --version` 只证明 CLI 版本；记录当前运行 Host/profile 的检查结果。下面的「公用优先」是推荐实现，不表示永久兼容。旧版证据来自仓库记录的 0.2.1-rc.2 源码及 0.2.2-rc.3 inspect，未重跑旧二进制。未证实签名变化不标「新版才有」。
 

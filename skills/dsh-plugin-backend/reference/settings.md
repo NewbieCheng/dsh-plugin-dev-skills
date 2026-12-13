@@ -13,7 +13,7 @@
 | 插件管理的单行设置 | 能用 owner 提供的 `form` 就用它；检查可选值及当前契约 | `plugins.row.config`，key 为 `<包名>#<bundle patch 中的 row id>`。区分 `view:'summary'` 的一行描述和 `view:'page'` 的保存表单 |
 | 每项目/每会话数据或频繁变化状态 | 业务存储或官方服务 | 独立工作台，不把 profile 文档当数据库 |
 
-不要混淆：`settings.plugins.tab` 在 DSH 设置的「插件」区；`plugins.tab` 是插件管理页本身的标签。自定义展示页不等于替换自动表单。只在确实为同一实例提供完整替代并验证恢复时，用 `ctx.effect(() => ctx.settings.configure({ auto: false }), 'my-plugin: settings policy')` 持有策略；确认注入 `settings`（或取可选依赖）。`auto:false` 不删除 schema、已存数据或其他插件的表单。
+✅ 0.3.0-rc.1 `client/Slots.listSubTree` 未列出旧插件设置标签槽；`plugins.tab` 是插件管理页本身的标签。自定义展示页不等于替换自动表单。只在确实为同一实例提供完整替代并验证恢复时，用 `ctx.effect(() => ctx.settings.configure({ auto: false }), 'my-plugin: settings policy')` 持有策略；确认注入 `settings`（或取可选依赖）。`auto:false` 不删除 schema、已存数据或其他插件的表单。
 
 ## 2. Config 提交契约
 

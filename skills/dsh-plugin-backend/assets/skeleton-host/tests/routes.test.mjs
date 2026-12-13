@@ -21,17 +21,17 @@ async function setup() {
   const plugin = await import(pathToFileURL(join(dir, 'index.js')).href)
   const routes = new Map(); const disposers = []; let state = { greeting: 'hello', hits: 0 }; let reject = undefined; let failStorage = false
   const ctx = {
-    connection: { requestRejection: () => reject },
+    connection: { admit: () => reject ? { rejection: reject } : { peer: { principal: { kind: 'owner' } } } },
     storageDomain: { open: async () => { if (failStorage) throw new Error('failed'); return { global: { get: () => state, set: async v => { state = v } } } } },
     webServer: { register(route) { if (routes.has(route.path)) throw new Error('duplicate'); routes.set(route.path, route); return () => routes.delete(route.path) } },
     effect(fn) { const dispose = fn(); if (dispose) disposers.push(dispose) }, get: () => undefined,
   }
   return { dir, plugin, ctx, routes, disposers, getState: () => state, reject: v => { reject = v }, fail: () => { failStorage = true } }
 }
-async function request(route, { method = 'GET', body = '', headers = {} } = {}) {
+async function request(route, { method = 'GET', body = '', headers = {}, peer } = {}) {
   const req = new PassThrough(); req.method = method; req.headers = { host: '127.0.0.1:1', origin: 'http://127.0.0.1:1', 'x-dsh-hello-host': '1', ...headers }; req.socket = { remoteAddress: '127.0.0.1' }
   const response = { writeHead(status) { this.status = status; return this }, end(value) { this.body = value; return this } }
-  const result = route.handler(req, response); req.end(body); await result; return response
+  const result = route.handler(req, response, peer); req.end(body); await result; return response
 }
 
 test('routes reject invalid requests, keep reads pure, and dispose cleanly', async () => {
@@ -39,7 +39,12 @@ test('routes reject invalid requests, keep reads pure, and dispose cleanly', asy
   try {
     const config = { enabled: true, trustHeader: 'x-dsh-hello-host' }; f.plugin.apply(f.ctx, config)
     const status = f.routes.get('/api/dsh-hello-host/status'); const greeting = f.routes.get('/api/dsh-hello-host/greeting')
-    f.reject(401); assert.equal((await request(status)).status, 401); f.reject(undefined)
+    f.reject(401); assert.equal((await request(status)).status, 401)
+    const peer = { id: 'desktop', principal: { kind: 'owner' } }
+    assert.equal((await request(status, { peer })).status, 200)
+    assert.equal((await request(status, { peer: { ...peer, signal: AbortSignal.abort() } })).status, 403)
+    assert.equal((await request(greeting, { method: 'POST', peer: { principal: { kind: 'guest' } } })).status, 403)
+    f.reject(undefined)
     assert.equal((await request(greeting)).status, 405)
     assert.equal((await request(greeting, { method: 'POST', headers: { 'x-dsh-hello-host': '0' } })).status, 403)
     assert.equal((await request(greeting, { method: 'POST', body: '{}' + ' '.repeat(17000) })).status, 400)

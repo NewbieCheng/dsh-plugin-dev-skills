@@ -5,7 +5,9 @@ description: 设计、开发或排查 DeepSeek Harness（DSH）Web/桌面 Client
 
 # DSH UI 扩展
 
-先用 `cordis_inspect_list` 发现 provider，再查目标 GUI 的 `client/Slots`、必要的 Client Service 和 Theme；CLI 版本与 live profile 分别记。只读 inspect 不是业务 API；快照、源码案例和真机交互证据不能互相代替。
+先用 `cordis_inspect {}` 发现 provider，再查目标 GUI 的 `client/Slots`、必要的 Client Service 和 Theme；CLI 版本与 live profile 分别记。只读 inspect 不是业务 API；快照、源码案例和真机交互证据不能互相代替。
+
+跨版本先用 `host/Runtime.getVersion` 确认运行版，按[升级核对](reference/compat.md)区分旧快照与当前契约。
 
 ## 先画用户操作，再选组件
 

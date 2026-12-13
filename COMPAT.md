@@ -3,7 +3,12 @@
 > 本仓库的每条断言都必须有来源。这里记录**在哪个版本上、用什么方式**验证过。
 > 升级 DSH 后按 [`skills/dsh-ui-extension/reference/compat.md`](skills/dsh-ui-extension/reference/compat.md) 的流程重跑。
 
-## 1. 当前采集：2026-12-07
+## 1. 当前采集：2026-12-13
+
+- ✅ 运行中 `host/Runtime.getVersion`：**0.3.0-rc.1**；完整 `client/Slots.listSubTree` 生成[拓扑表](skills/dsh-ui-extension/reference/slots.generated.md)。与旧表的差异见 [UI 升级核对](skills/dsh-ui-extension/reference/compat.md)，不同 profile 可能不同。
+- ✅ 认证、路由、模型接口以 [Host 迁移表](skills/dsh-plugin-backend/reference/compat.md) 的本机安装源码为依据，不把旧记录当新契约。骨架测试使用 mock，未替代桌面交互验收。
+
+### 历史采集：2026-12-07
 
 - ✅ CLI `dsh --version`：**0.2.2-rc.5**。客户端证据来自当前 GUI 对应的 `client/Slots listSubTree`，不以 CLI 单独证明桌面二进制版本。完整快照见[生成表](skills/dsh-ui-extension/reference/slots.generated.md)。与上一版存档比较，slot/Factory 名和 kind/scope 未变；本轮未混入旧源码 catalog，owner 列用现场拓扑的父节点表示，具体注册者查详情。
 - ✅ 用 `sidebar`/`sidebar.panellist`/`main`/`settings.launcher`/`plugins.bundle.config`/`plugins.row.config` 精查：工作区标题/搜索未公开独立子槽，面板 id/key 匹配，launcher 单占且现场有多个优先级，两个插件配置位 key 不同。用 `client/Service` 精查 `layout`，用 `client/Theme` 确认语义 token；不要硬编码激活插件的占位。
@@ -31,7 +36,7 @@
 - ✅ `shell.overlay` 当前 inspect 是 list/root，实际占位会随 profile 变化。
 - ⛔ OpenFilm 原生桥的审批、重连和 GUI 行为尚未在本次验收，不能根据静态源码或 mock 声称通过。ACP 保留，协议细节须按目标实现重新核验。
 
-## 2. 已验证（可当事实用）
+## 2. 历史源码证据（按上方当前版本复核）
 
 | 断言 | 证据 |
 |---|---|
@@ -61,10 +66,12 @@
 
 ## 4. 重生成
 
+先将 host/Runtime.getVersion 返回的运行版本设为 DSH_RUNTIME_VERSION。
+
 ```sh
-node scripts/extract-slots.mjs --from-inspect slots.tree.json --version "$(dsh --version)"
+node scripts/extract-slots.mjs --from-inspect slots.tree.json --version "$DSH_RUNTIME_VERSION"
 node scripts/sync-shared.mjs
 node scripts/verify-skills.mjs
 ```
 
-`slots.tree.json` 的取法：`cordis_inspect_query { platform:"client", provider:"Slots", method:"listSubTree" }`，把整个返回保存下来。
+`slots.tree.json` 的取法：`cordis_inspect {query:{platform:"client",provider:"Slots",method:"listSubTree"}}`，把整个返回保存下来。

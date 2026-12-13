@@ -1,6 +1,6 @@
 # Host 路由、认证授权与流式响应
 
-> ✅ 2026-12-07 `host/Service listService {service:"webServer"}` 和 `{service:"connection"}`。发布前按目标部署精查签名、认证和可用载体。`typert` 的历史例子另见 [RPC](typert.md)。
+> ✅ 0.3.0-rc.1 证据见[版本对照](compat.md)；旧版参考为 2026-12-07 `host/Service listService {service:"webServer"}` 和 `{service:"connection"}`。发布前按目标部署精查签名、认证和可用载体。`typert` 的历史例子另见 [RPC](typert.md)。
 
 ## 1. 选择适合的载体
 
@@ -19,9 +19,10 @@ export function apply(ctx) {
   ctx.effect(() => ctx.webServer.register({
     kind: 'exact',
     path: '/api/my-plugin/health',
-    handler(request, response) {
-      const rejection = ctx.connection.requestRejection(request)
-      if (rejection !== undefined) return response.writeHead(rejection).end()
+    handler(request, response, peer) {
+      const admission = peer ? { peer } : ctx.connection.admit(request)
+      if ('rejection' in admission) return response.writeHead(admission.rejection).end()
+      if (admission.peer?.principal?.kind !== 'owner' || admission.peer.signal?.aborted) return response.writeHead(403).end()
       if (request.method !== 'GET') return response.writeHead(405, { allow: 'GET' }).end()
       response.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' })
       response.end(JSON.stringify({ ok: true }))
@@ -32,7 +33,7 @@ export function apply(ctx) {
 
 ## 2. 授权顺序
 
-1. **适配载体的认证**。浏览器自定义 HTTP 路由使用已核实的 `requestRejection(request)` 执行 Connection 的 Host/Origin/认证检查；需要识别 Peer 时查 `admit(request)` 返回 `{peer}` 或 `{rejection}`。API 与浏览器凭据未必相同，按目标策略决定是否只允 `browserPeer`。
+1. **适配载体的认证**。0.3.0-rc.1 的默认受保护路由消费 WebServer 传入的第三参 Peer。旧载体只在已核实的签名上调用 `connection.admit(request)`，拒绝时原样返回 `rejection`。上面骨架策略为仅允许已认证 owner，不等价于“只限浏览器”。如业务限特定载体，另从宿主验证其身份，缺证明则拒绝。`browserPeer.id`、设备记录、交互模式和自定义头都不能单独证明浏览器或桌面来源。
 2. **操作与资源授权**。按 Peer 对该操作授权，再核对业务资源、工作区/会话绑定和读写状态。客户端 `Origin`、带前缀的路径、项目 ID、本机地址和自定义 header 都不是授权凭证。`webServer.readResource` 自身不检查 cookie/Host/Origin，调用方必须先准入。
 3. **业务输入与边界**。校验方法、结构、大小、时间与目标范围；用白名单控制上游地址，不从请求挑任意目标；固定对外错误并携脱敏关联 ID。本机专用写入可额外加 loopback/同源/自定义头等约束，但不要把它们复制给代理或自定义协议场景。不要用允许所有来源来修 CORS。
 

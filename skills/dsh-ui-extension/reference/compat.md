@@ -10,9 +10,17 @@
 | 插件自有或上游固定版本 iframe | 构建目标壳；检查版本和资源清单后刷新 frame | 没有手改生成产物；上游升级从干净固定版重放 |
 | DSH Web shell / plain packages | 这不是插件改造；维护宿主时需重建受影响产物，验证原 GUI | 新起一个 Vite/CLI 服务不会更新现有桌面 |
 
+## 0.3.0-rc.1 现场差异（2026-12-13）
+
+✅ `host/Runtime.getVersion` 和 `client/Slots.listSubTree` 全树与 2026-12-07 存档比较。只说明这两个环境的差异，不把 profile 差异认定为所有部署的删除。
+
+- 模型选择器仍是 `conversation.input.model` 单占。追加菜单项查 `conversation.input.model.options`；详情页查 `conversation.input.model.pane` 的 key 和派发者；空输入提示用 `conversation.input.placeholder` 的 `select`，不要覆盖输入框。会话模型与全局目录分开读。
+- `sidebar.panellist.trailing` 是面板行尾的非交互内容，不是任意按钮。通用设置可用 `settings.general.group` 或现有分组的 `.item`，默认组兼容 `settings.general.item`。未看到旧 `settings.plugins.tab` 和 `conversation.session.header.actions.subagent.footer`；精查 `plugins.tab`、`conversation.session.panel.section` 的用途再决定迁移，不能直接改名替换。
+- 工作台启动、列表加载、模型菜单分开验收：任一成功不证明另两条成功。桌面壳转发请求时携带私有凭据、移除原 Origin（桌面 `lib/main.js:21472–21499`）。前端不要读取凭据、伪造身份或根据 400 切到未授权端口。核查 Host 登录与权限、取消超时、响应格式及渲染异常；保留上次成功列表，给出重试和脱敏错误码。
+
 ## 升级核对
 
-1. 记录 `dsh --version`、安装来源、profile 与目标 GUI；`cordis_inspect_list` → 全树/精查与 Service、Theme，对比真实打包的 API。
+1. 记录 `dsh --version`、安装来源、profile 与目标 GUI；`cordis_inspect {}` → 全树/精查与 Service、Theme，对比真实打包的 API。
 2. 检查 slot 是否由预期 owner 挂载，`ctx.slots.inject` 依其实际契约等声明；没有该能力时保留原生并隐藏/替换自有入口。方法存在不证明参数语义不变。
 3. 技能仓维护者按仓库 README 重新生成完整树、同步共享文档、跑校验。不要把只查单槽的 JSON 填成全树；未取得完整捕获则不能改写基线。
 4. 临时 profile 复验开→关、亮暗、窄屏、私有锚点、设置、搜寻、键盘焦点和面板切换。分别记录「构建」「安装」「目标 GUI 交互」结果。

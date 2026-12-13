@@ -8,7 +8,7 @@
  * from, so a reader can tell "this is 0.2.2-rc.3" from "this is today".
  *
  *   # 1. capture the live tree (any agent runtime with the cordis_inspect tool)
- *   cordis_inspect_query { platform: "client", provider: "Slots", method: "listSubTree" }
+ *   cordis_inspect {query:{platform:"client",provider:"Slots",method:"listSubTree"}}
  *   #    -> save the whole JSON result as slots.tree.json
  *
  *   # 2. regenerate (from the repository root)
@@ -175,9 +175,9 @@ function render(snapshot) {
   lines.push('## 重新生成')
   lines.push('')
   lines.push('```sh')
-  lines.push('# 1) 取实时树：cordis_inspect_query { platform:"client", provider:"Slots", method:"listSubTree" }')
-  lines.push('#    把整个返回 JSON 存成 slots.tree.json')
-  lines.push('node scripts/extract-slots.mjs --from-inspect slots.tree.json --version "$(dsh --version)"')
+  lines.push('# 1) 取实时树：cordis_inspect {query:{platform:"client",provider:"Slots",method:"listSubTree"}}')
+  lines.push('#    把整个返回 JSON 存成 slots.tree.json；DSH_RUNTIME_VERSION 取 host/Runtime.getVersion')
+  lines.push('node scripts/extract-slots.mjs --from-inspect slots.tree.json --version "$DSH_RUNTIME_VERSION"')
   lines.push('node scripts/extract-slots.mjs --from-inspect slots.tree.json --check   # CI 用')
   lines.push('```')
   lines.push('')
@@ -240,7 +240,7 @@ const { slots, factories } = collect(raw, catalog)
 const snapshot = {
   dshVersion: args.version ?? 'unknown',
   capturedAt: args.date ?? new Date().toISOString().slice(0, 10),
-  source: 'cordis_inspect_query client/Slots listSubTree',
+  source: 'cordis_inspect client/Slots listSubTree',
   slots: [...slots.values()].sort((a, b) => a.key.localeCompare(b.key)),
   factories: [...factories].sort(),
 }

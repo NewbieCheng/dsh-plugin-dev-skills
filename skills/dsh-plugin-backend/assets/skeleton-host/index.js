@@ -66,9 +66,10 @@ export function apply(ctx, config) {
     {
       kind: 'exact',
       path: '/api/dsh-hello-host/status',
-      async handler(request, response) {
-        const rejection = ctx.connection.requestRejection(request)
-        if (rejection !== undefined) { response.writeHead(rejection).end(); return }
+      async handler(request, response, peer) {
+        const admission = peer ? { peer } : ctx.connection.admit(request)
+        if ('rejection' in admission) return response.writeHead(admission.rejection).end()
+        if (admission.peer?.principal?.kind !== 'owner' || admission.peer.signal?.aborted) return response.writeHead(403).end()
         if (!config.enabled) { sendJson(response, 503, { ok: false, error: 'disabled' }); return }
         const gate = await opened().catch(() => undefined)
         if (gate === undefined) { sendJson(response, 503, { ok: false, error: 'storage unavailable' }); return }
@@ -79,13 +80,14 @@ export function apply(ctx, config) {
     {
       kind: 'exact',
       path: '/api/dsh-hello-host/greeting',
-      async handler(request, response) {
+      async handler(request, response, peer) {
         if (request.method !== 'POST') {
           response.writeHead(405, { allow: 'POST' }).end()
           return
         }
-        const rejection = ctx.connection.requestRejection(request)
-        if (rejection !== undefined) { response.writeHead(rejection).end(); return }
+        const admission = peer ? { peer } : ctx.connection.admit(request)
+        if ('rejection' in admission) return response.writeHead(admission.rejection).end()
+        if (admission.peer?.principal?.kind !== 'owner' || admission.peer.signal?.aborted) return response.writeHead(403).end()
         const denial = localWriteRejection(request, { headerName: config.trustHeader })
         if (denial !== undefined) { sendJson(response, 403, { ok: false, error: denial }); return }
         const body = await readJsonBody(request)

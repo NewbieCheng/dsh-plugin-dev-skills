@@ -34,7 +34,7 @@ POST /api/dsh-hello-host/greeting          → { ok, greeting, hits }
      body:   { "greeting": "你好" }
 ```
 
-两条都先过 `ctx.connection.requestRejection(request)`；写操作再过 `localWriteRejection`
+两条只接受 Host 已认证、未中止的 owner Peer；无第三参时用 `ctx.connection.admit(request)`。owner 不是浏览器来源证明（见[认证](../../reference/routes-auth.md)）；写操作再过 `localWriteRejection`
 （自定义头 + loopback + `sec-fetch-site` 同源 + Origin==Host）。
 
 ## 改成你的插件

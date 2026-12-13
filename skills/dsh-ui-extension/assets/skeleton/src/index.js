@@ -5,7 +5,7 @@
  * - `inject` names the services this plugin cannot work without;
  * - the route is registered once and its disposer is owned by `ctx.effect`,
  *   so unloading the fiber really removes the route;
- * - the handler asks Connection for a rejection instead of re-implementing
+ * - the handler requires a live owner Peer instead of re-implementing
  *   Origin/Host/session checks.
  */
 export const name = 'dsh-hello-ui'
@@ -16,12 +16,10 @@ export function apply(ctx) {
   const dispose = ctx.webServer.register({
     kind: 'exact',
     path: '/api/dsh-hello-ui/health',
-    handler(request, response) {
-      const rejection = ctx.connection.requestRejection(request)
-      if (rejection !== undefined) {
-        response.writeHead(rejection).end()
-        return
-      }
+    handler(request, response, peer) {
+      const admission = peer ? { peer } : ctx.connection.admit(request)
+      if ('rejection' in admission) return response.writeHead(admission.rejection).end()
+      if (admission.peer?.principal?.kind !== 'owner' || admission.peer.signal?.aborted) return response.writeHead(403).end()
       response.writeHead(200, {
         'content-type': 'application/json; charset=utf-8',
         'cache-control': 'no-store',
