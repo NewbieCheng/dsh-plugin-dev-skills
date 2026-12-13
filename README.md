@@ -8,7 +8,7 @@
 >
 > 从 [OpenFilm 工作台案例](docs/CASE-openfilm-workbench.md) 学习嵌入与沉浸、工作区搜索、账号/齿轮/诊断和双设置入口。文件拖放问题见[拖放分层排查](docs/CASE-drop-refused.md)。
 
-先读 [官方六篇文档与实操流程](shared/official-workflow.md)：开发者工具在哪里、怎样点选插槽、如何区分热更新与重启、发布前验证什么。
+常规开发可离线查阅：[首个插件与发布](shared/package-playbook.md) · [Web 客户端](shared/client-playbook.md) · [构建与热更](shared/build-playbook.md)。两套 Skill 均内置完整手册。另见 [官方六篇文档与实操流程](shared/official-workflow.md)：开发者工具在哪里、怎样点选插槽、如何区分热更新与重启、发布前验证什么。
 
 ## 两套 skill
 

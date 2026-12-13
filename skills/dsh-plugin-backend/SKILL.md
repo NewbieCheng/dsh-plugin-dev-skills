@@ -9,7 +9,13 @@ description: 开发、重构或排查 DeepSeek Harness（DSH）Host/Cordis 插�
 
 跨版本先用 `host/Runtime.getVersion` 确认运行版，按[升级核对](reference/compat.md)区分旧快照与当前契约。
 
-新建、调试或发布先按[官方开发路线与工具](reference/shared/official-workflow.md)选步骤。用[诊断流程](reference/diagnostics.md)区分未加载、未授权、执行失败和界面未刷新；未经授权不启用调试捕获。
+## 按任务读取本地手册
+
+- 首次开发、临时加载、依赖、配置覆盖或发布 → [插件从零到交付](reference/shared/package-playbook.md)。
+- 空白页、组件职责、远程动作、切会话和重连 → [Web 客户端手册](reference/shared/client-playbook.md)。
+- 构建、HMR 或源码改了没生效 → [构建与复验](reference/shared/build-playbook.md)。
+
+常规开发不必逐篇访问 GitHub。新建、调试或发布先按[官方开发路线与工具](reference/shared/official-workflow.md)选步骤。用[诊断流程](reference/diagnostics.md)区分未加载、未授权、执行失败和界面未刷新；未经授权不启用调试捕获。
 
 ## 先决定哪些代码不用写
 

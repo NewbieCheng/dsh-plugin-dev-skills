@@ -14,6 +14,8 @@
 
 ## 2. bundle manifest
 
+以下为旧版示例，范围不含 0.3.0-rc.1。按[安装与分发手册](shared/package-playbook.md)核对运行版、预发布范围和共享依赖，不要直接复制。
+
 ```json
 {
   "name": "my-plugin",
@@ -62,7 +64,7 @@
 
 # 停用某行
 - id: ui-workspace
-  disabled: false
+  disabled: true
 ```
 
 `!!js` 表达式在对应行注入完成后求值，可以读已提供的服务（如 `ctx.myAppStartup.port`）。
@@ -83,11 +85,13 @@
 
 ## 5. 安装
 
+下列命令是互斥示例，按真实 profile 和授权选一条，最后一条是移除而非安装步骤。Agent 优先使用当前宿主的插件管理器。
+
 ```sh
 dsh plugin --profile desktop add ./my-plugin        # 本地 checkout
 dsh plugin --profile desktop add my-plugin@1.0.0    # npm
 dsh plugin --profile desktop add ./my-plugin.tgz    # tarball
-dsh plugin --profile desktop add github:you/repo#<sha>   # 源码（需要构建授权）
+dsh plugin --profile desktop add 'github:you/repo#<sha>'   # 源码（需要构建授权）
 dsh plugin --profile desktop remove my-plugin
 ```
 

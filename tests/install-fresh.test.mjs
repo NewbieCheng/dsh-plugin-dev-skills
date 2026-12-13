@@ -15,6 +15,12 @@ test('fresh install creates skill root without staging inside discovery', () => 
     assert.equal(result.status, 0, result.stdout + result.stderr)
     assert.ok(existsSync(join(home, 'skills/dsh-plugin-backend/SKILL.md')))
     assert.ok(existsSync(join(home, 'skills/dsh-ui-extension/SKILL.md')))
+    for (const skill of ['dsh-plugin-backend', 'dsh-ui-extension']) {
+      for (const guide of ['official-workflow', 'package-playbook', 'build-playbook', 'client-playbook']) {
+        const path = join(home, 'skills', skill, 'reference', 'shared', `${guide}.md`)
+        assert.ok(existsSync(path), path)
+      }
+    }
     for (const ref of [
       'dsh-plugin-backend/reference/diagnostics.md',
       'dsh-plugin-backend/reference/workbench-host.md',

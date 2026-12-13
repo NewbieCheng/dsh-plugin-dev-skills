@@ -5,6 +5,8 @@
 
 ## 1. package.json 声明
 
+下面是旧版示例，范围不含 0.3.0-rc.1。先按[构建与复验](shared/build-playbook.md)确定工程类型，按目标运行版重核版本范围、模块表和注入项。
+
 ```json
 {
   "name": "my-plugin",
