@@ -1,6 +1,6 @@
 ---
 name: dsh-plugin-backend
-description: 开发、重构或排查 DeepSeek Harness（DSH）Host/Cordis 插件。用于普通开发会话、多 Agent 协同开发、Agent Teams、子会话、批量作业、引擎与资源分发、创作工作台、原生对话与断线续接、Agent 预设、动态工具与 Skill Provider、权限审批、存储、Web/RPC/SSE、ACP、bundle/profile 与停用清理。界面配合 dsh-ui-extension。
+description: 开发、重构或排查 DeepSeek Harness（DSH）Host/Cordis 插件。覆盖官方开发者工具、NodeJS Inspector、会话诊断与发布验证。用于普通开发会话、多 Agent 协同开发、Agent Teams、子会话、批量作业、引擎与资源分发、创作工作台、原生对话与断线续接、Agent 预设、动态工具与 Skill Provider、权限审批、存储、Web/RPC/SSE、ACP、bundle/profile 与停用清理。界面配合 dsh-ui-extension。
 ---
 
 # DSH 插件后端
@@ -8,6 +8,8 @@ description: 开发、重构或排查 DeepSeek Harness（DSH）Host/Cordis 插�
 先用 `cordis_inspect {}` 发现当前 provider，再查目标 Host 的 Service、Event、Config 与工具契约。无证据不猜服务名、参数、事件或远程权限。前端落座加载 `dsh-ui-extension`；这里决定状态、授权和生命周期。
 
 跨版本先用 `host/Runtime.getVersion` 确认运行版，按[升级核对](reference/compat.md)区分旧快照与当前契约。
+
+新建、调试或发布先按[官方开发路线与工具](reference/shared/official-workflow.md)选步骤。用[诊断流程](reference/diagnostics.md)区分未加载、未授权、执行失败和界面未刷新；未经授权不启用调试捕获。
 
 ## 先决定哪些代码不用写
 

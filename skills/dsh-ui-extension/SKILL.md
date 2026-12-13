@@ -1,6 +1,6 @@
 ---
 name: dsh-ui-extension
-description: 设计、开发或排查 DeepSeek Harness（DSH）Web/桌面 Client 插件（原 dsh-ui-remix）。用于普通开发会话、多 Agent 协同开发、原生聊天挂载、子会话成果、开发端口、小手元素定位、HMR、创作工作台、侧栏与搜索、输入框按钮、模式切换、会话同步、嵌入式 iframe、空白页、布局跳动、主题、设置与插件详情。Host 动作配合 dsh-plugin-backend。
+description: 设计、开发或排查 DeepSeek Harness（DSH）Web/桌面 Client 插件（原 dsh-ui-remix）。覆盖官方开发者工具、Slot Inspector、React/TSX 局部微调。用于普通开发会话、多 Agent 协同开发、原生聊天挂载、子会话成果、开发端口、小手元素定位、HMR、创作工作台、侧栏与搜索、输入框按钮、模式切换、会话同步、嵌入式 iframe、空白页、布局跳动、主题、设置与插件详情。Host 动作配合 dsh-plugin-backend。
 ---
 
 # DSH UI 扩展
@@ -8,6 +8,8 @@ description: 设计、开发或排查 DeepSeek Harness（DSH）Web/桌面 Client
 先用 `cordis_inspect {}` 发现 provider，再查目标 GUI 的 `client/Slots`、必要的 Client Service 和 Theme；CLI 版本与 live profile 分别记。只读 inspect 不是业务 API；快照、源码案例和真机交互证据不能互相代替。
 
 跨版本先用 `host/Runtime.getVersion` 确认运行版，按[升级核对](reference/compat.md)区分旧快照与当前契约。
+
+新建、调试或发布先按[官方开发路线与工具](reference/shared/official-workflow.md)选步骤。点选或微调先读[定位与局部修改](reference/native-surface.md)，区分插槽、业务组件和作品元素；先在真实宿主验证最小入口。
 
 ## 先画用户操作，再选组件
 
